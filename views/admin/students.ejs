@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Evaluation | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+  <div id="wrapper">
+    <%- include("../partials/adminSidebar", { active: "students" }) %>
+    <div id="content-wrapper">
+      <main class="container-fluid py-4">
+    <h1 class="h3 text-gray-900 my-3">Student Evaluation</h1>
+
+    <% if (error) { %>
+      <p class="alert alert-danger" role="alert"><%= error %></p>
+    <% } %>
+
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Student ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Department</th>
+              <th scope="col">CGPA</th>
+              <th scope="col">Language</th>
+              <th scope="col">Preferred Sectors</th>
+              <th scope="col">CV</th>
+              <th scope="col">Evaluation score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (students.length === 0) { %>
+              <tr><td colspan="8">No students yet.</td></tr>
+            <% } %>
+
+            <% for (const student of students) { %>
+              <tr>
+                <td><%= student.id %></td>
+                <td><%= student.name %> <%= student.surname %></td>
+                <td><%= student.department_name || '—' %></td>
+                <td><%= student.cgpa ?? '—' %></td>
+                <td><%= student.interview_language || '—' %></td>
+                <td><%= student.preferred_sectors || '—' %></td>
+                <td>
+                  <% if (student.cv_path) { %>
+                    <a class="btn btn-sm btn-primary" href="/admin/students/cv/<%= encodeURIComponent(student.id) %>">Download CV</a>
+                  <% } else { %>
+                    No CV
+                  <% } %>
+                </td>
+                <td>
+                  <form class="d-flex"
+                        method="post"
+                        action="/admin/students/evaluate/<%= encodeURIComponent(student.id) %>">
+                    <input class="form-control form-control-sm mr-2"
+                           type="number" name="evaluation_score"
+                           min="0" max="100" step="1" required
+                           value="<%= String(formData.id) === String(student.id) ? formData.score : (student.evaluation_score ?? '') %>"
+                           aria-label="Evaluation score for <%= student.name %> <%= student.surname %>">
+                    <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+    </div>
+  </div>
+</body>
+</html>

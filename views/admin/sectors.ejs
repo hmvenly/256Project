@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sectors | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+<div id="wrapper">
+    <%- include("../partials/adminSidebar", { active: "sectors" }) %>
+    <div id="content-wrapper">
+      <main class="container-fluid py-4">
+    <h1 class="h3 text-gray-900 mb-3">Sectors</h1>
+
+    <% if (error) { %>
+      <p class="alert alert-danger" role="alert"><%= error %></p>
+    <% } %>
+
+    <form method="post" action="/admin/sectors/add" class="mb-4">
+      <label for="new-sector">New sector name</label>
+      <div class="input-group">
+        <input id="new-sector" name="name" class="form-control"
+               value="<%= formData.name || '' %>" maxlength="100" required>
+        <div class="input-group-append">
+          <button class="btn btn-primary" type="submit">Add Sector</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Sector name</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (sectors.length === 0) { %>
+              <tr><td colspan="2">No sectors yet.</td></tr>
+            <% } %>
+
+            <% for (const sector of sectors) { %>
+              <tr>
+                <td>
+                  <input class="form-control" name="name"
+                         form="edit-sector-<%= sector.id %>"
+                         aria-label="Sector name"
+                         value="<%= String(formData.editId) === String(sector.id) ? formData.editName : sector.name %>" maxlength="100" required>
+                </td>
+                <td>
+                  <form id="edit-sector-<%= sector.id %>" class="d-inline-block"
+                        method="post" action="/admin/sectors/update/<%= sector.id %>">
+                    <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                  </form>
+                  <form class="d-inline-block" method="post"
+                        action="/admin/sectors/delete/<%= sector.id %>"
+                        onsubmit="return confirm('Delete this sector?')">
+                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+    </div>
+  </div>
+</body>
+</html>

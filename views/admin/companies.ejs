@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Companies | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+  <div id="wrapper">
+    <%- include("../partials/adminSidebar", { active: "companies" }) %>
+    <div id="content-wrapper">
+      <main class="container-fluid py-4">
+    <h1 class="h3 text-gray-900 my-3">Companies</h1>
+
+    <% if (error) { %>
+      <p class="alert alert-danger" role="alert"><%= error %></p>
+    <% } %>
+
+    <% for (const company of [null, ...companies]) { %>
+      <% const editing = company && String(formData.editId) === String(company.id); %>
+      <% const data = editing ? formData : (company || (formData.editId ? {} : formData)); %>
+      <% const action = company ? `/admin/companies/update/${company.id}` : '/admin/companies/add'; %>
+
+      <details class="card shadow-sm mb-3" <%= company && !editing ? '' : 'open' %>>
+        <summary class="card-header text-primary">
+          <%= company ? company.company_name : 'Add Company' %>
+        </summary>
+
+        <div class="card-body">
+          <form method="post" action="<%= action %>">
+            <div class="form-row">
+              <label class="form-group col-md-6">
+                Company name
+                <input class="form-control" name="company_name"
+                       value="<%= data.company_name || '' %>" maxlength="150" required>
+              </label>
+
+              <label class="form-group col-md-6">
+                Representative name
+                <input class="form-control" name="rep_name"
+                       value="<%= data.rep_name || '' %>" maxlength="150" required>
+              </label>
+
+              <label class="form-group col-md-6">
+                Email
+                <input class="form-control" type="email" name="email"
+                       value="<%= data.email || '' %>" maxlength="150" required>
+              </label>
+
+              <% if (!company) { %>
+                <label class="form-group col-md-6">
+                  Password
+                  <input class="form-control" type="password" name="password"
+                         autocomplete="new-password" required>
+                </label>
+              <% } %>
+
+              <label class="form-group col-md-4">
+                Interview language
+                <input class="form-control" name="interview_language"
+                       value="<%= data.interview_language || 'English' %>" maxlength="50" required>
+              </label>
+
+              <label class="form-group col-md-4">
+                Interview quota
+                <input class="form-control" type="number" name="quota"
+                       value="<%= data.quota ?? 0 %>" min="0" max="2147483647" step="1" required>
+              </label>
+
+              <label class="form-group col-md-4">
+                Minimum CGPA (optional)
+                <input class="form-control" type="number" name="min_cgpa"
+                       value="<%= data.min_cgpa ?? '' %>" min="0" max="4" step="0.01">
+              </label>
+            </div>
+
+            <label class="form-group d-block">
+              Description
+              <textarea class="form-control" name="description" rows="2"><%= data.description || '' %></textarea>
+            </label>
+
+            <button class="btn btn-primary" type="submit">
+              <%= company ? 'Save changes' : 'Add Company' %>
+            </button>
+          </form>
+
+          <% if (company) { %>
+            <form class="mt-2" method="post" action="/admin/companies/delete/<%= company.id %>"
+                  onsubmit="return confirm('Delete this company?')">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+            </form>
+          <% } %>
+        </div>
+      </details>
+    <% } %>
+  </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body>
+  <div id="wrapper">
+    <%- include("../partials/adminSidebar", { active: "dashboard" }) %>
+
+    <div id="content-wrapper" class="d-flex flex-column">
+      <main class="container-fluid py-4">
+        <h1 class="h3 text-gray-900 mb-4">Admin Dashboard</h1>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <div class="card card-body shadow-sm">
+              <h2 class="h6">Total students</h2>
+              <p class="h3 mb-0"><%= reports.totalStudents %></p>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="card card-body shadow-sm">
+              <h2 class="h6">Total companies</h2>
+              <p class="h3 mb-0"><%= reports.totalCompanies %></p>
+            </div>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <div class="card card-body shadow-sm">
+              <h2 class="h6">Matched students</h2>
+              <p class="h3 mb-0"><%= reports.matchedStudents %></p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

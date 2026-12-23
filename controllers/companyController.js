@@ -20,7 +20,7 @@ const CompanyController = {
     const { company_name, rep_name, interview_language, description } = req.body;
     const company = await CompanyModel.getCompanyById(companyId);
 
-    if (!company_name || !company_name.trim() || !rep_name || !rep_name.trim() || !interview_language || !interview_language.trim()) {
+    if (!company_name || !company_name.trim() || !rep_name || !rep_name.trim() || !interview_language || !interview_language.trim() || company_name.length > 150 || rep_name.length > 150 || interview_language.length > 50) {
       return res.render("company/profile", {
         company,
         error: "Company name, representative name, and interview language are required.",
@@ -96,15 +96,16 @@ const CompanyController = {
     const departments = await CompanyModel.getAllDepartments();
     const sectors = await CompanyModel.getAllSectors();
 
-    const parsedQuota = parseInt(quota, 10);
-    if (isNaN(parsedQuota) || parsedQuota < 1) {
+    const parsedQuota = Number(quota);
+    const matchCount = await CompanyModel.getMatchCount(companyId);
+    if (!Number.isInteger(parsedQuota) || parsedQuota < 1 || parsedQuota > 2147483647 || parsedQuota < matchCount) {
       return res.render("company/preferences", {
         company,
         departments,
         sectors,
         selectedDepartments: departmentsInput.map(Number),
         selectedSectors: sectorsInput.map(Number),
-        error: "Interview quota must be at least 1.",
+        error: "Interview quota must be at least 1 and cannot be below the number of existing matches.",
         success: null,
         formData: { quota, min_cgpa, departments: departmentsInput, sectors: sectorsInput },
       });
@@ -112,7 +113,7 @@ const CompanyController = {
 
     let parsedMinCgpa = null;
     if (min_cgpa && min_cgpa.trim() !== "") {
-      parsedMinCgpa = parseFloat(min_cgpa);
+      parsedMinCgpa = Number(min_cgpa);
       if (isNaN(parsedMinCgpa) || parsedMinCgpa < 0 || parsedMinCgpa > 4.0) {
         return res.render("company/preferences", {
           company,
@@ -128,14 +129,18 @@ const CompanyController = {
       parsedMinCgpa = parsedMinCgpa.toFixed(2);
     }
 
-    if (sectorsInput.length === 0) {
+    if (sectorsInput.length === 0 ||
+        new Set(sectorsInput).size !== sectorsInput.length ||
+        new Set(departmentsInput).size !== departmentsInput.length ||
+        !sectorsInput.every(id => sectors.some(s => String(s.id) === String(id))) ||
+        !departmentsInput.every(id => departments.some(d => String(d.id) === String(id)))) {
       return res.render("company/preferences", {
         company,
         departments,
         sectors,
         selectedDepartments: departmentsInput.map(Number),
         selectedSectors: sectorsInput.map(Number),
-        error: "Please select at least one preferred sector.",
+        error: "Please select valid departments and at least one preferred sector.",
         success: null,
         formData: { quota, min_cgpa, departments: departmentsInput, sectors: sectorsInput },
       });
@@ -199,7 +204,7 @@ const CompanyController = {
       return res.status(404).send("CV not found or access denied.");
     }
 
-    const filePath = path.join(__dirname, "../public", student.cv_path);
+    const filePath = path.join(__dirname, "..", student.cv_path);
     if (!fs.existsSync(filePath)) {
       return res.status(404).send("CV file missing on server.");
     }

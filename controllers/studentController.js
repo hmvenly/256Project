@@ -3,7 +3,7 @@ const path = require("path");
 const StudentModel = require("../models/studentModel");
 const uploadCV = require("../middleware/uploadMiddleware");
 
-const APPLICATION_DEADLINE = new Date("2026-12-14T08:30:00");
+const APPLICATION_DEADLINE = new Date("2027-01-05T23:59:00+03:00");
 
 const StudentController = {
   getProfile: async (req, res) => {
@@ -36,7 +36,7 @@ const StudentController = {
 
     const student = await StudentModel.getStudentById(studentId);
     const allSectors = await StudentModel.getAllSectors();
-    const parsedCgpa = parseFloat(cgpa);
+    const parsedCgpa = cgpa?.trim() ? Number(cgpa) : NaN;
 
     if (isNaN(parsedCgpa) || parsedCgpa < 0 || parsedCgpa > 4.0) {
       return res.render("student/profile", {
@@ -49,7 +49,7 @@ const StudentController = {
       });
     }
 
-    if (!interview_language || !interview_language.trim()) {
+    if (!interview_language || !interview_language.trim() || interview_language.length > 50) {
       return res.render("student/profile", {
         student,
         sectors: allSectors,
@@ -60,7 +60,9 @@ const StudentController = {
       });
     }
 
-    if (sectorsInput.length === 0 || sectorsInput.length > 5) {
+    if (sectorsInput.length === 0 || sectorsInput.length > 5 ||
+        new Set(sectorsInput).size !== sectorsInput.length ||
+        !sectorsInput.every(id => allSectors.some(s => String(s.id) === String(id)))) {
       return res.render("student/profile", {
         student,
         sectors: allSectors,
@@ -143,17 +145,19 @@ const StudentController = {
         return renderWithMsg("Please select a PDF file to upload.", null);
       }
 
-      try {
-        if (student.cv_path) {
-          const oldPath = path.join(__dirname, "../public", student.cv_path);
-          if (fs.existsSync(oldPath)) {
-            fs.unlinkSync(oldPath);
-          }
-        }
+      if (fs.readFileSync(req.file.path).subarray(0, 5).toString() !== "%PDF-") {
+        fs.unlinkSync(req.file.path);
+        return renderWithMsg("Only PDF files are allowed.", null);
+      }
 
+      try {
+        const oldPath = student.cv_path ? path.join(__dirname, "..", student.cv_path) : null;
         const relativePath = `/uploads/cvs/${req.file.filename}`;
         await StudentModel.updateStudentCV(studentId, relativePath);
         student.cv_path = relativePath;
+        if (oldPath && fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
 
         renderWithMsg(null, "CV uploaded successfully.");
       } catch (dbErr) {

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Matches | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+  <main class="container py-4">
+    <nav class="mb-3" aria-label="Student navigation">
+      <a class="mr-3" href="/student/profile">Back to profile</a>
+      <a href="/logout">Sign out</a>
+    </nav>
+
+    <h1 class="h3 text-gray-900 mb-4">My Matches</h1>
+
+    <% if (matches.length === 0) { %>
+      <p class="alert alert-info">You have no published matches yet.</p>
+    <% } %>
+
+    <% for (const company of matches) { %>
+      <section class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h2 class="h5"><%= company.company_name %></h2>
+          <p class="mb-1">Interview language: <%= company.interview_language || '—' %></p>
+          <p class="mb-1">Representative: <%= company.rep_name || '—' %></p>
+          <% if (company.description) { %>
+            <p class="mb-0 mt-2"><%= company.description %></p>
+          <% } %>
+        </div>
+      </section>
+    <% } %>
+  </main>
+</body>
+</html>
