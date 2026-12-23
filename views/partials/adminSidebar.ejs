@@ -1,0 +1,29 @@
+<nav class="navbar-nav bg-gradient-primary sidebar sidebar-dark" aria-label="Admin navigation">
+  <a class="sidebar-brand d-flex align-items-center justify-content-center" href="/admin/dashboard">YAMS</a>
+  <hr class="sidebar-divider my-0">
+  <ul class="list-unstyled mb-0">
+    <li class="nav-item <%= active === 'dashboard' ? 'active' : '' %>">
+      <a class="nav-link" href="/admin/dashboard"><span>Dashboard</span></a>
+    </li>
+    <li class="nav-item <%= active === 'departments' ? 'active' : '' %>">
+      <a class="nav-link" href="/admin/departments"><span>Departments</span></a>
+    </li>
+    <li class="nav-item <%= active === 'sectors' ? 'active' : '' %>">
+      <a class="nav-link" href="/admin/sectors"><span>Sectors</span></a>
+    </li>
+    <li class="nav-item <%= active === 'companies' ? 'active' : '' %>">
+      <a class="nav-link" href="/admin/companies"><span>Companies</span></a>
+    </li>
+    <li class="nav-item <%= active === 'students' ? 'active' : '' %>">
+      <a class="nav-link" href="/admin/students"><span>Student Evaluation</span></a>
+    </li>
+    <li class="nav-item <%= active === 'matching' ? 'active' : '' %>">
+      <a class="nav-link" href="/admin/matching"><span>Interview Matching</span></a>
+    </li>
+    <li class="nav-item <%= active === 'reports' ? 'active' : '' %>">
+      <a class="nav-link" href="/admin/reports"><span>Reports</span></a>
+    </li>
+  </ul>
+  <hr class="sidebar-divider">
+  <a class="nav-link" href="/logout"><span>Sign out</span></a>
+</nav>

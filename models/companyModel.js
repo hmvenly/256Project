@@ -6,6 +6,11 @@ const CompanyModel = {
     return rows[0];
   },
 
+  getMatchCount: async (companyId) => {
+    const [[row]] = await db.query("SELECT COUNT(*) AS total FROM matches WHERE company_id = ?", [companyId]);
+    return row.total;
+  },
+
   getAllDepartments: async () => {
     const [rows] = await db.query("SELECT * FROM departments ORDER BY name ASC");
     return rows;

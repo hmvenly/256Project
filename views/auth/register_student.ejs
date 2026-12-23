@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Registration | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-gradient-primary">
+  <main class="container py-5">
+    <div class="card shadow mx-auto" style="max-width: 540px">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4">Student Registration</h1>
+
+        <% if (error) { %>
+          <p class="alert alert-danger" role="alert"><%= error %></p>
+        <% } %>
+
+        <form method="post" action="/register/student">
+          <div class="form-group">
+            <label for="student-id">Student ID</label>
+            <input class="form-control" id="student-id" name="id"
+                   value="<%= formData.id || '' %>" maxlength="20" required>
+          </div>
+
+          <div class="form-group">
+            <label for="student-name">First name</label>
+            <input class="form-control" id="student-name" name="name"
+                   value="<%= formData.name || '' %>" maxlength="100"
+                   autocomplete="given-name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="student-surname">Last name</label>
+            <input class="form-control" id="student-surname" name="surname"
+                   value="<%= formData.surname || '' %>" maxlength="100"
+                   autocomplete="family-name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="student-email">Bilkent email</label>
+            <input class="form-control" id="student-email" name="email" type="email"
+                   value="<%= formData.email || '' %>" maxlength="150"
+                   autocomplete="email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="department-id">Department</label>
+            <select class="custom-select" id="department-id" name="department_id" required>
+              <option value="">Choose a department</option>
+              <% for (const department of departments) { %>
+                <option value="<%= department.id %>"
+                  <%= String(formData.department_id) === String(department.id) ? 'selected' : '' %>>
+                  <%= department.name %>
+                </option>
+              <% } %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="student-password">Password</label>
+            <input class="form-control" id="student-password" name="password"
+                   type="password" autocomplete="new-password" required>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">Register</button>
+        </form>
+
+        <a class="d-block mt-3" href="/login">Back to sign in</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -43,14 +43,14 @@ const AdminModel = {
   addCompany: async ({ company_name, rep_name, email, password, interview_language, description, quota, min_cgpa }) => {
     await db.query(
       "INSERT INTO companies (company_name, rep_name, email, password, interview_language, description, quota, min_cgpa) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      [company_name, rep_name, email, password, interview_language || "English", description || "", quota || 0, min_cgpa || null]
+      [company_name, rep_name, email, password, interview_language || "English", description || "", quota || 0, min_cgpa ?? null]
     );
   },
 
   updateCompany: async (id, { company_name, rep_name, email, interview_language, description, quota, min_cgpa }) => {
     await db.query(
       "UPDATE companies SET company_name = ?, rep_name = ?, email = ?, interview_language = ?, description = ?, quota = ?, min_cgpa = ? WHERE id = ?",
-      [company_name, rep_name, email, interview_language, description, quota, min_cgpa || null, id]
+      [company_name, rep_name, email, interview_language, description, quota, min_cgpa ?? null, id]
     );
   },
 
@@ -60,7 +60,11 @@ const AdminModel = {
 
   getAllStudents: async () => {
     const [rows] = await db.query(`
-      SELECT s.*, d.name AS department_name
+      SELECT s.*, d.name AS department_name,
+        (SELECT GROUP_CONCAT(sec.name SEPARATOR ', ')
+         FROM student_sectors ss
+         JOIN sectors sec ON ss.sector_id = sec.id
+         WHERE ss.student_id = s.id) AS preferred_sectors
       FROM students s
       LEFT JOIN departments d ON s.department_id = d.id
       ORDER BY s.evaluation_score DESC, s.name ASC
@@ -70,6 +74,11 @@ const AdminModel = {
 
   updateStudentScore: async (studentId, score) => {
     await db.query("UPDATE students SET evaluation_score = ? WHERE id = ?", [score, studentId]);
+  },
+
+  getMatchCount: async (companyId) => {
+    const [[row]] = await db.query("SELECT COUNT(*) AS total FROM matches WHERE company_id = ?", [companyId]);
+    return row.total;
   },
 
   getMatchingData: async () => {
@@ -85,15 +94,37 @@ const AdminModel = {
     await db.query("DELETE FROM matches WHERE is_finalized = FALSE");
   },
 
-  insertMatch: async (student_id, company_id) => {
-    await db.query(
-      "INSERT IGNORE INTO matches (student_id, company_id, is_finalized) VALUES (?, ?, FALSE)",
-      [student_id, company_id]
-    );
-  },
+ insertMatch: async (studentId, companyId) => {
+  const [result] = await db.query(
+    `INSERT IGNORE INTO matches (student_id, company_id, is_finalized)
+     SELECT ?, c.id, FALSE
+     FROM companies c
+     JOIN students s ON s.id = ?
+     WHERE c.id = ?
+       AND (c.min_cgpa IS NULL OR s.cgpa >= c.min_cgpa)
+       AND (
+         SELECT COUNT(*)
+         FROM matches m
+         WHERE m.company_id = c.id
+       ) < c.quota
+       AND EXISTS (
+         SELECT 1
+         FROM student_sectors ss
+         JOIN company_sectors cs ON cs.sector_id = ss.sector_id
+         WHERE ss.student_id = ?
+           AND cs.company_id = c.id
+       )`,
+    [studentId, studentId, companyId, studentId]
+  );
+
+  return result.affectedRows > 0;
+},
 
   deleteMatch: async (matchId) => {
-    await db.query("DELETE FROM matches WHERE id = ?", [matchId]);
+    await db.query(
+  "DELETE FROM matches WHERE id = ? AND is_finalized = FALSE",
+  [matchId]
+);
   },
 
   finalizeAllMatches: async () => {

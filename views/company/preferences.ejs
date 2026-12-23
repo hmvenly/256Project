@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interview Preferences | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+  <main class="container py-4">
+    <nav class="mb-3" aria-label="Company navigation">
+      <a class="mr-3" href="/company/profile">Company Profile</a>
+      <a class="mr-3" href="/company/students">Assigned Students</a>
+      <a href="/logout">Sign out</a>
+    </nav>
+
+    <h1 class="h3 text-gray-900 mb-4">Interview Preferences</h1>
+
+    <% if (error) { %>
+      <p class="alert alert-danger" role="alert"><%= error %></p>
+    <% } %>
+    <% if (success) { %>
+      <p class="alert alert-success" role="status"><%= success %></p>
+    <% } %>
+
+    <form class="card card-body shadow-sm" method="post" action="/company/preferences">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label for="quota">Interview quota</label>
+          <input class="form-control" id="quota" name="quota" type="number"
+                 value="<%= formData.quota ?? '' %>" min="1" max="2147483647" step="1" required>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label for="min-cgpa">Minimum CGPA (optional)</label>
+          <input class="form-control" id="min-cgpa" name="min_cgpa" type="number"
+                 value="<%= formData.min_cgpa ?? '' %>" min="0" max="4" step="0.01">
+        </div>
+      </div>
+
+      <fieldset class="mb-3">
+        <legend class="h6">Preferred departments</legend>
+        <% const departmentIds = selectedDepartments.map(String); %>
+        <% for (const department of departments) { %>
+          <div class="form-check">
+            <input class="form-check-input" id="department-<%= department.id %>"
+                   type="checkbox" name="departments" value="<%= department.id %>"
+                   <%= departmentIds.includes(String(department.id)) ? 'checked' : '' %>>
+            <label class="form-check-label" for="department-<%= department.id %>">
+              <%= department.name %>
+            </label>
+          </div>
+        <% } %>
+      </fieldset>
+
+      <fieldset class="mb-3">
+        <legend class="h6">Preferred sectors</legend>
+        <p class="small mb-2">Select at least one sector.</p>
+        <% const sectorIds = selectedSectors.map(String); %>
+        <% for (const sector of sectors) { %>
+          <div class="form-check">
+            <input class="form-check-input" id="sector-<%= sector.id %>"
+                   type="checkbox" name="sectors" value="<%= sector.id %>"
+                   <%= sectorIds.includes(String(sector.id)) ? 'checked' : '' %>>
+            <label class="form-check-label" for="sector-<%= sector.id %>">
+              <%= sector.name %>
+            </label>
+          </div>
+        <% } %>
+      </fieldset>
+
+      <button class="btn btn-primary align-self-start" type="submit">Save Preferences</button>
+    </form>
+  </main>
+</body>
+</html>

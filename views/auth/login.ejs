@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-gradient-primary">
+  <main class="container py-5">
+    <div class="card shadow mx-auto" style="max-width: 480px">
+      <div class="card-body p-4">
+        <h1 class="h3 mb-4">Sign in to YAMS</h1>
+
+        <% if (error) { %>
+          <p class="alert alert-danger" role="alert"><%= error %></p>
+        <% } %>
+
+        <form action="/login" method="post">
+          <div class="form-group">
+            <label for="role">Account type</label>
+            <select class="custom-select" id="role" name="role" required>
+              <option value="">Choose your account type</option>
+              <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Administrator</option>
+              <option value="student" <%= formData.role === 'student' ? 'selected' : '' %>>Student</option>
+              <option value="company" <%= formData.role === 'company' ? 'selected' : '' %>>Company representative</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input class="form-control" id="email" name="email" type="email"
+                   value="<%= formData.email || '' %>" autocomplete="username" required>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input class="form-control" id="password" name="password" type="password"
+                   autocomplete="current-password" required>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        </form>
+        <div class="mt-3">
+  <a class="d-block" href="/register/student">Register as a student</a>
+  <a class="d-block" href="/register/company">Register as a company representative</a>
+</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

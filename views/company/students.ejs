@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assigned Students | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+  <main class="container py-4">
+    <nav class="mb-3" aria-label="Company navigation">
+      <a class="mr-3" href="/company/profile">Company Profile</a>
+      <a class="mr-3" href="/company/preferences">Interview Preferences</a>
+      <a href="/logout">Sign out</a>
+    </nav>
+
+    <h1 class="h3 text-gray-900 mb-4">Assigned Students</h1>
+
+    <% if (students.length === 0) { %>
+      <p class="alert alert-info">No students have been assigned yet.</p>
+    <% } else { %>
+      <div class="card shadow-sm">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Student ID</th>
+                <th scope="col">Student name</th>
+                <th scope="col">CV</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% for (const student of students) { %>
+                <tr>
+                  <td><%= student.id %></td>
+                  <td><%= student.name %> <%= student.surname %></td>
+                  <td>
+                    <% if (student.cv_path) { %>
+                      <a class="btn btn-sm btn-outline-primary"
+                         href="/company/students/cv/<%= encodeURIComponent(student.id) %>">
+                        Download CV
+                      </a>
+                    <% } else { %>
+                      No CV uploaded
+                    <% } %>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

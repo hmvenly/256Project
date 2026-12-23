@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Departments | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body>
+  <div id="wrapper">
+    <%- include("../partials/adminSidebar", { active: "departments" }) %>
+
+    <div id="content-wrapper">
+      <main class="container-fluid py-4">
+        <h1 class="h3 text-gray-900 mb-4">Departments</h1>
+
+        <% if (error) { %>
+          <p class="alert alert-danger" role="alert"><%= error %></p>
+        <% } %>
+
+        <form class="card card-body shadow-sm mb-4"
+              method="post" action="/admin/departments/add">
+          <label for="new-department">New department name</label>
+          <div class="input-group">
+            <input class="form-control" id="new-department" name="name"
+                   value="<%= formData.name || '' %>" maxlength="100" required>
+            <div class="input-group-append">
+              <button class="btn btn-primary" type="submit">Add Department</button>
+            </div>
+          </div>
+        </form>
+
+        <section class="card shadow-sm">
+          <h2 class="card-header h6 mb-0">Department list</h2>
+          <div class="table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Department name</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (departments.length === 0) { %>
+                  <tr><td colspan="2">No departments yet.</td></tr>
+                <% } %>
+
+                <% for (const department of departments) { %>
+                  <tr>
+                    <td>
+                      <input class="form-control" name="name"
+                             form="edit-department-<%= department.id %>"
+                             aria-label="Department name"
+                             value="<%= String(formData.editId) === String(department.id) ? formData.editName : department.name %>" maxlength="100" required>
+                    </td>
+                    <td class="text-nowrap">
+                      <form class="d-inline-block" id="edit-department-<%= department.id %>"
+                            method="post" action="/admin/departments/update/<%= department.id %>">
+                        <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                      </form>
+
+                      <form class="d-inline-block" method="post"
+                            action="/admin/departments/delete/<%= department.id %>"
+                            onsubmit="return confirm('Delete this department?')">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

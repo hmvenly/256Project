@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company Profile | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+  <main class="container py-4">
+    <nav class="mb-3" aria-label="Company navigation">
+      <a class="mr-3" href="/company/preferences">Interview Preferences</a>
+      <a class="mr-3" href="/company/students">Assigned Students</a>
+      <a href="/logout">Sign out</a>
+    </nav>
+
+    <h1 class="h3 text-gray-900 mb-4">Company Profile</h1>
+
+    <% if (error) { %>
+      <p class="alert alert-danger" role="alert"><%= error %></p>
+    <% } %>
+    <% if (success) { %>
+      <p class="alert alert-success" role="status"><%= success %></p>
+    <% } %>
+
+    <form class="card card-body shadow-sm" method="post" action="/company/profile">
+      <div class="form-group">
+        <label for="company-name">Company name</label>
+        <input class="form-control" id="company-name" name="company_name"
+               value="<%= formData.company_name || '' %>" maxlength="150" required>
+      </div>
+
+      <div class="form-group">
+        <label for="rep-name">Representative name</label>
+        <input class="form-control" id="rep-name" name="rep_name"
+               value="<%= formData.rep_name || '' %>" maxlength="150" required>
+      </div>
+
+      <div class="form-group">
+        <label for="interview-language">Interview language</label>
+        <input class="form-control" id="interview-language" name="interview_language"
+               value="<%= formData.interview_language || '' %>" maxlength="50" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Company description</label>
+        <textarea class="form-control" id="description" name="description"
+                  rows="4"><%= formData.description || '' %></textarea>
+      </div>
+
+      <button class="btn btn-primary align-self-start" type="submit">Save Profile</button>
+    </form>
+  </main>
+</body>
+</html>

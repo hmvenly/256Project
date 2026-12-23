@@ -1,4 +1,4 @@
-const bcrypt = require("bcryptjs");
+const bcrypt = require("bcrypt");
 const AuthModel = require("../models/authModel");
 
 const AuthController = {
@@ -69,15 +69,17 @@ const AuthController = {
     const { id, name, surname, email, department_id, password } = req.body;
     const departments = await AuthModel.getAllDepartments();
 
-    if (!id || !name || !surname || !email || !department_id || !password) {
+    if (!/^\d{1,20}$/.test(id || "") || !name?.trim() || name.length > 100 ||
+        !surname?.trim() || surname.length > 100 || !email || !password ||
+        !departments.some(d => String(d.id) === String(department_id))) {
       return res.render("auth/register_student", {
         departments,
-        error: "All fields are required.",
+        error: "Please enter valid information in all required fields.",
         formData: req.body,
       });
     }
 
-    if (!email.endsWith("bilkent.edu.tr")) {
+    if (!/^[^\s@]+@(?:[a-z0-9-]+\.)*bilkent\.edu\.tr$/i.test(email) || email.length > 150) {
       return res.render("auth/register_student", {
         departments,
         error: "Please use a valid Bilkent email address.",
@@ -123,9 +125,11 @@ const AuthController = {
   postCompanyRegister: async (req, res) => {
     const { company_name, rep_name, email, password } = req.body;
 
-    if (!company_name || !rep_name || !email || !password) {
+    if (!company_name?.trim() || company_name.length > 150 || !rep_name?.trim() ||
+        rep_name.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || "") ||
+        email.length > 150 || !password) {
       return res.render("auth/register_company", {
-        error: "All fields are required.",
+        error: "Please enter valid information in all required fields.",
         formData: req.body,
       });
     }

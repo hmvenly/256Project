@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports | YAMS</title>
+  <link rel="stylesheet" href="/css/sb-admin-2.min.css">
+</head>
+<body class="bg-light">
+  <div id="wrapper">
+    <%- include("../partials/adminSidebar", { active: "reports" }) %>
+    <div id="content-wrapper">
+      <main class="container-fluid py-4">
+    <h1 class="h3 text-gray-900 my-3">Reports</h1>
+
+    <div class="row mb-3">
+      <div class="col-md-4 mb-3">
+        <div class="card card-body shadow-sm">
+          <h2 class="h6">Total students</h2>
+          <p class="h3 mb-0"><%= reports.totalStudents %></p>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <div class="card card-body shadow-sm">
+          <h2 class="h6">Total companies</h2>
+          <p class="h3 mb-0"><%= reports.totalCompanies %></p>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <div class="card card-body shadow-sm">
+          <h2 class="h6">Matched students</h2>
+          <p class="h3 mb-0"><%= reports.matchedStudents %></p>
+        </div>
+      </div>
+    </div>
+
+    <section class="card shadow-sm mb-4">
+      <h2 class="card-header h6 mb-0">Company quotas</h2>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">Quota</th>
+              <th scope="col">Filled</th>
+              <th scope="col">Remaining</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const company of reports.companyQuotas) { %>
+              <tr>
+                <td><%= company.company_name %></td>
+                <td><%= company.quota %></td>
+                <td><%= company.filled %></td>
+                <td><%= company.remaining %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card shadow-sm mb-4">
+      <h2 class="card-header h6 mb-0">Department statistics</h2>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Department</th>
+              <th scope="col">Students</th>
+              <th scope="col">Matched students</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const department of reports.departmentStats) { %>
+              <tr>
+                <td><%= department.name %></td>
+                <td><%= department.student_count %></td>
+                <td><%= department.matched_count %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card shadow-sm">
+      <h2 class="card-header h6 mb-0">Sector statistics</h2>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Sector</th>
+              <th scope="col">Interested students</th>
+              <th scope="col">Interested companies</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const sector of reports.sectorStats) { %>
+              <tr>
+                <td><%= sector.name %></td>
+                <td><%= sector.interested_students %></td>
+                <td><%= sector.interested_companies %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+    </div>
+  </div>
+</body>
+</html>

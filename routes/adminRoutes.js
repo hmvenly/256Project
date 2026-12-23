@@ -23,6 +23,7 @@ router.post("/companies/update/:id", AdminController.postUpdateCompany);
 router.post("/companies/delete/:id", AdminController.postDeleteCompany);
 
 router.get("/students", AdminController.getStudents);
+router.get("/students/cv/:id", AdminController.downloadStudentCV);
 router.post("/students/evaluate/:id", AdminController.postEvaluateStudent);
 
 router.get("/matching", AdminController.getMatching);
